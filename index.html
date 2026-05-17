@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>План харчування для схуднення</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f7f6f3;--surface:#ffffff;--surface2:#f0efe9;
+    --text:#1a1a18;--text2:#6b6b66;--text3:#9e9e98;
+    --border:#e2e1da;--accent:#2d6a4f;--accent-light:#e8f5ee;--accent-text:#1a4731;
+    --info-bg:#e8f0fe;--info-text:#1a3a6b;
+    --radius:10px;--radius-lg:16px;
+  }
+  body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 48px}
+  h1{font-size:22px;font-weight:600;margin-bottom:4px}
+  .subtitle{font-size:14px;color:var(--text2);margin-bottom:24px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+  .stat-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+  .stat-val{font-size:20px;font-weight:600}
+  .stat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+  .tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+  .tab{padding:8px 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;font-family:inherit}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .section{display:none}.section.active{display:block}
+  .day-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .day-btn{padding:6px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;transition:all .15s}
+  .day-btn.active{background:var(--accent-light);color:var(--accent-text);border-color:var(--accent)}
+  .meal-group{margin-bottom:20px}
+  .meal-label{display:inline-block;font-size:12px;font-weight:600;background:var(--surface2);color:var(--text2);padding:3px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:.02em;text-transform:uppercase}
+  .dish-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:8px;overflow:hidden}
+  .dish-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;user-select:none}
+  .dish-header:hover{background:var(--surface2)}
+  .dish-name{font-size:14px;font-weight:500}
+  .dish-right{display:flex;align-items:center;gap:10px}
+  .dish-kcal{font-size:12px;color:var(--text2)}
+  .chevron{width:16px;height:16px;color:var(--text3);transition:transform .2s;flex-shrink:0}
+  .chevron.open{transform:rotate(180deg)}
+  .dish-body{display:none;padding:0 16px 14px;border-top:1px solid var(--border)}
+  .dish-body.open{display:block}
+  .recipe-section{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}
+  .ing-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border)}
+  .ing-row:last-child{border-bottom:none}
+  .ing-amounts{display:flex;gap:12px}
+  .ing-chip{font-size:11px;color:var(--text2);}
+  .ing-chip span{font-weight:500;color:var(--text)}
+  .step-row{display:flex;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border)}
+  .step-row:last-child{border-bottom:none}
+  .step-num{font-weight:600;color:var(--accent);min-width:18px}
+  .girl-badge{font-size:10px;background:var(--info-bg);color:var(--info-text);padding:2px 7px;border-radius:20px;margin-left:6px;font-weight:500}
+  .day-total{font-size:13px;color:var(--text2);padding:10px 0;border-top:1px solid var(--border);margin-top:4px}
+  .grocery-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+  @media(max-width:480px){.grocery-grid{grid-template-columns:1fr}}
+  .grocery-row{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .grocery-price{color:var(--text2)}
+  .grocery-total{display:flex;justify-content:space-between;font-weight:600;font-size:15px;padding-top:14px;margin-top:4px;border-top:2px solid var(--border)}
+  .tip{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px}
+  .tip-title{font-weight:600;font-size:13px;margin-bottom:5px;color:var(--accent-text)}
+  .tip-body{font-size:13px;color:var(--text2);line-height:1.6}
+  .container{max-width:600px;margin:0 auto}
+  .section-heading{font-size:15px;font-weight:600;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>План харчування</h1>
+  <p class="subtitle">Бюджетний план для схуднення · Без духовки · Тільки курка</p>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Ти (176 см, 73.7 кг)</div>
+      <div class="stat-val">~1900 ккал</div>
+      <div class="stat-sub">Дефіцит ~400 ккал/день</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Дівчина (163 см, 57.6 кг)</div>
+      <div class="stat-val">~1400 ккал</div>
+      <div class="stat-sub">Дефіцит ~300 ккал/день</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('menu',this)">Меню + рецепти</button>
+    <button class="tab" onclick="showSection('grocery',this)">Список покупок</button>
+    <button class="tab" onclick="showSection('tips',this)">Поради</button>
+  </div>
+
+  <div id="menu" class="section active">
+    <div class="day-nav" id="dayNav"></div>
+    <div id="dayContent"></div>
+  </div>
+
+  <div id="grocery" class="section">
+    <p class="section-heading">Продукти на тиждень (на двох)</p>
+    <div class="grocery-grid">
+      <div>
+        <div class="grocery-row"><span>Куряче філе, 2 кг</span><span class="grocery-price">~180 грн</span></div>
+        <div class="grocery-row"><span>Яйця, 20 шт</span><span class="grocery-price">~80 грн</span></div>
+        <div class="grocery-row"><span>Вівсянка, 1 кг</span><span class="grocery-price">~50 грн</span></div>
+        <div class="grocery-row"><span>Гречка, 1 кг</span><span class="grocery-price">~60 грн</span></div>
+        <div class="grocery-row"><span>Рис, 1 кг</span><span class="grocery-price">~55 грн</span></div>
+        <div class="grocery-row"><span>Капуста, 1 кг</span><span class="grocery-price">~20 грн</span></div>
+      </div>
+      <div>
+        <div class="grocery-row"><span>Морква, 1 кг</span><span class="grocery-price">~20 грн</span></div>
+        <div class="grocery-row"><span>Цибуля, 1 кг</span><span class="grocery-price">~20 грн</span></div>
+        <div class="grocery-row"><span>Помідори / огірки</span><span class="grocery-price">~80 грн</span></div>
+        <div class="grocery-row"><span>Кефір 1%, 2 л</span><span class="grocery-price">~80 грн</span></div>
+        <div class="grocery-row"><span>Сир кисломолочний, 500 г</span><span class="grocery-price">~100 грн</span></div>
+        <div class="grocery-row"><span>Олія соняшникова</span><span class="grocery-price">~55 грн</span></div>
+      </div>
+    </div>
+    <div class="grocery-total"><span>Разом на тиждень</span><span>~800 грн</span></div>
+    <p style="font-size:12px;color:var(--text3);margin-top:8px">≈ 400 грн/людина · ~57 грн/день</p>
+  </div>
+
+  <div id="tips" class="section">
+    <div class="tip"><div class="tip-title">Готуємо без духовки</div><div class="tip-body">Курку варимо або тушкуємо на сковороді з кришкою. Омлет на антипригарній сковороді. Яйце пашот — у воді з оцтом. Всі страви на плиті.</div></div>
+    <div class="tip"><div class="tip-title">Meal prep у неділю</div><div class="tip-body">Варимо 600–700 г курки, гречку або рис, ріжемо овочі — їжа на 3–4 дні готова наперед. Зберігати в холодильнику до 4 днів.</div></div>
+    <div class="tip"><div class="tip-title">Порції — просто</div><div class="tip-body">Страви однакові, тільки порції різні. Кухонні ваги суттєво спрощують процес — коштують 150–200 грн і окупаються одразу.</div></div>
+    <div class="tip"><div class="tip-title">Вода — 1.5–2 л на день</div><div class="tip-body">Склянка води за 15 хвилин до їжі зменшує апетит. Часто відчуття голоду — це насправді спрага.</div></div>
+    <div class="tip"><div class="tip-title">Що прибрати з раціону</div><div class="tip-body">Солодке, білий хліб, смажена картопля, солодкі напої і соки. Замінник солодкого — яблуко або банан (1 шт на день).</div></div>
+  </div>
+</div>
+
+<script>
+const R = {
+  oatmeal_egg:{title:'Вівсянка + варене яйце',girl:false,ing:[['Вівсянка (пластівці)','80 г','65 г'],['Вода','200 мл','160 мл'],['Яйце','1 шт','1 шт'],['Сіль','щіпка','щіпка']],steps:['Залий вівсянку окропом у каструлі, постав на малий вогонь.','Вари 5–7 хв, помішуючи, до потрібної густини. Посоли.','Яйце вари 8–10 хв у окропі для твердого жовтка.','Очисти, подавай разом з вівсянкою.'],kcal:[350,280]},
+  oatmeal_poached:{title:'Вівсянка + яйце пашот',girl:true,ing:[['Вівсянка (пластівці)','80 г','65 г'],['Вода (для вівсянки)','200 мл','160 мл'],['Яйце','1 шт','1 шт'],['Оцет столовий','1 ч.л.','1 ч.л.'],['Сіль','щіпка','щіпка']],steps:['Вари вівсянку 5–7 хв на малому вогні, посоли.','У каструлі доведи воду до легкого кипіння, додай оцет.','Розбий яйце в чашку, створи "воронку" ложкою у воді.','Обережно опусти яйце у воронку. Вари 3–4 хв.','Дістань шумівкою, обсуши на рушнику, подавай на вівсянці.'],kcal:[350,280]},
+  omelet:{title:'Омлет з овочами',girl:false,ing:[['Яйця','3 шт','2 шт'],['Помідор','100 г','80 г'],['Огірок (до подачі)','80 г','60 г'],['Сіль, перець','за смаком','за смаком'],['Олія','0.5 ч.л.','0.5 ч.л.']],steps:['Збий яйця з сіллю і перцем виделкою.','Поріж помідор дрібно, додай до яєць.','Антипригарну сковороду розігрій, злегка змасти.','Вилий суміш, накрий кришкою.','Смаж 5–7 хв на малому вогні до готовності.','Подавай з нарізаним свіжим огірком.'],kcal:[280,220]},
+  curd_oat:{title:'Сир кисломолочний + вівсянка',girl:false,ing:[['Сир кисломолочний 5–9%','150 г','120 г'],['Вівсянка варена','80 г','60 г'],['Кефір 1%','50 мл','40 мл']],steps:['Зваж порцію сиру.','Окремо звари вівсянку.','Подавай сир поряд із вівсянкою. За бажанням полий кефіром.'],kcal:[320,250]},
+  chicken_boiled:{title:'Варена куряча грудка',girl:false,ing:[['Куряче філе','160 г','125 г'],['Вода','500 мл','500 мл'],['Лавровий лист','1 шт','1 шт'],['Сіль','0.5 ч.л.','0.5 ч.л.']],steps:['Залий філе холодною водою, доведи до кипіння.','Зніми піну, додай сіль і лавровий лист.','Вари на малому вогні 20–25 хв.','Дістань, охолонь 5 хв, поріж або розбери на волокна.'],kcal:[250,185]},
+  chicken_stewed_veg:{title:'Тушкована курка з овочами',girl:false,ing:[['Куряче філе','160 г','125 г'],['Цибуля','50 г','50 г'],['Морква','80 г','80 г'],['Капуста','100 г','100 г'],['Вода','150 мл','150 мл'],['Олія','1 ч.л.','0.5 ч.л.'],['Сіль, перець','за смаком','за смаком']],steps:['Поріж філе кубиками, цибулю і моркву — дрібно, капусту — соломкою.','На сковороді розігрій олію, обсмаж цибулю 2–3 хв.','Додай курку, обсмаж 5 хв.','Додай моркву, ще 3 хв. Потім капусту.','Влий воду, посоли. Накрий кришкою, туши 15–20 хв.'],kcal:[370,270]},
+  chicken_cabbage:{title:'Тушкована курка з капустою',girl:false,ing:[['Куряче філе','170 г','130 г'],['Капуста','200 г','200 г'],['Цибуля','50 г','50 г'],['Олія','1 ч.л.','0.5 ч.л.'],['Сіль, лавровий лист','за смаком','за смаком'],['Вода','100 мл','100 мл']],steps:['Поріж філе смужками, цибулю — дрібно, капусту — соломкою.','Обсмаж цибулю 2–3 хв на олії.','Додай курку, смаж 5 хв.','Поклади капусту, посоли, додай лавровий лист і воду.','Туши під кришкою 20 хв, поки капуста стане м\'якою.'],kcal:[370,270]},
+  buckwheat:{title:'Варена гречка',girl:false,ing:[['Гречка суха','100 г','80 г'],['Вода','220 мл','175 мл'],['Сіль','щіпка','щіпка']],steps:['Промий гречку холодною водою.','Залий водою (1:2.2), посоли, доведи до кипіння.','Зменш вогонь до мінімуму, вари під кришкою 15–18 хв.','Вимкни, залиш під кришкою ще 5 хв.'],kcal:[130,100]},
+  rice:{title:'Варений рис',girl:false,ing:[['Рис (пропарений або бурий)','100 г','80 г'],['Вода','200 мл','160 мл'],['Сіль','щіпка','щіпка']],steps:['Промий рис до прозорої води.','Залий водою, посоли, доведи до кипіння.','Зменш вогонь, вари під кришкою 18–20 хв.','Вимкни, не відкривай кришку ще 5 хв.'],kcal:[130,100]},
+  cabbage_salad:{title:'Салат з капусти і моркви',girl:false,ing:[['Капуста свіжа','150 г','120 г'],['Морква','80 г','60 г'],['Олія соняшникова','1 ч.л.','0.5 ч.л.'],['Сіль, оцет або лимон','за смаком','за смаком']],steps:['Капусту нашаткуй тонко, пом\'яни руками з сіллю.','Моркву натри на крупній тертці.','Змішай, заправ олією і оцтом/лимоном.'],kcal:[55,43]},
+  fresh_salad:{title:'Салат з помідора і огірка',girl:false,ing:[['Помідор','120 г','100 г'],['Огірок','100 г','80 г'],['Олія','0.5 ч.л.','0.5 ч.л.'],['Сіль','щіпка','щіпка']],steps:['Поріж помідор і огірок скибочками або кубиками.','Посоли, полий олією, перемішай.'],kcal:[45,37]},
+  kefir:{title:'Кефір 1%',girl:false,ing:[['Кефір 1%','200 мл','150 мл']],steps:['Налий в склянку. Пити холодним або кімнатної температури.'],kcal:[70,52]},
+  curd:{title:'Сир кисломолочний',girl:false,ing:[['Сир кисломолочний 5–9%','100 г','80 г']],steps:['Зваж порцію. Можна їсти з кефіром.'],kcal:[120,95]},
+  apple:{title:'Яблуко',girl:false,ing:[['Яблуко','1 шт (~150 г)','1 шт (~150 г)']],steps:['Помий, їж цілим або нарізаним.'],kcal:[80,80]},
+  chicken_soup:{title:'Курячий бульйон з овочами',girl:false,ing:[['Куряче філе','150 г','115 г'],['Морква','80 г','80 г'],['Цибуля','50 г','50 г'],['Вода','400 мл','350 мл'],['Сіль, лавровий лист','за смаком','за смаком']],steps:['Залий філе та цілу цибулю холодною водою, доведи до кипіння.','Зніми піну, посоли, додай лавровий лист.','Додай нарізану моркву. Вари 25–30 хв.','Дістань цибулю, куряче філе поріж і поверни в бульйон.'],kcal:[300,230]},
+};
+
+const days=[
+  {name:'Пн',meals:[{l:'Сніданок',d:['oatmeal_egg']},{l:'Обід',d:['chicken_boiled','buckwheat','cabbage_salad']},{l:'Вечеря',d:['chicken_stewed_veg','kefir']},{l:'Перекус',d:['curd']}]},
+  {name:'Вт',meals:[{l:'Сніданок',d:['omelet']},{l:'Обід',d:['chicken_boiled','rice','fresh_salad']},{l:'Вечеря',d:['chicken_soup']},{l:'Перекус',d:['kefir','apple']}]},
+  {name:'Ср',meals:[{l:'Сніданок',d:['oatmeal_egg']},{l:'Обід',d:['chicken_boiled','buckwheat','cabbage_salad']},{l:'Вечеря',d:['chicken_stewed_veg']},{l:'Перекус',d:['curd']}]},
+  {name:'Чт',meals:[{l:'Сніданок',d:['omelet']},{l:'Обід',d:['chicken_boiled','rice','fresh_salad']},{l:'Вечеря',d:['chicken_cabbage']},{l:'Перекус',d:['kefir']}]},
+  {name:'Пт',meals:[{l:'Сніданок',d:['oatmeal_egg']},{l:'Обід',d:['chicken_boiled','buckwheat','cabbage_salad']},{l:'Вечеря',d:['chicken_soup']},{l:'Перекус',d:['curd']}]},
+  {name:'Сб',meals:[{l:'Сніданок',d:['omelet']},{l:'Обід',d:['chicken_stewed_veg','rice']},{l:'Вечеря',d:['chicken_cabbage']},{l:'Перекус',d:['apple','kefir']}]},
+  {name:'Нд',meals:[{l:'Сніданок',d:['curd_oat']},{l:'Обід',d:['chicken_boiled','buckwheat','fresh_salad']},{l:'Вечеря',d:['omelet','cabbage_salad']},{l:'Перекус',d:['kefir']}]},
+];
+
+const poachedDays=[0,2,4];
+let activeDay=0;
+
+function renderNav(){
+  document.getElementById('dayNav').innerHTML=days.map((d,i)=>
+    `<button class="day-btn${i===activeDay?' active':''}" onclick="selectDay(${i})">${d.name}</button>`
+  ).join('');
+}
+
+function dishCard(key, forcePoached){
+  const rkey = forcePoached?'oatmeal_poached':key;
+  const r=R[rkey];
+  if(!r)return'';
+  const badge=r.girl?`<span class="girl-badge">тільки для дівчини</span>`:'';
+  return `<div class="dish-card">
+    <div class="dish-header" onclick="toggleDish(this)">
+      <span class="dish-name">${r.title}${badge}</span>
+      <div class="dish-right">
+        <span class="dish-kcal">${r.kcal[0]} / ${r.kcal[1]} ккал</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="dish-body">
+      <div class="recipe-section">Інгредієнти (ти / дівчина)</div>
+      ${r.ing.map(([n,a,b])=>`<div class="ing-row"><span>${n}</span><div class="ing-amounts"><span class="ing-chip">ти: <span>${a}</span></span><span class="ing-chip">вона: <span>${b}</span></span></div></div>`).join('')}
+      <div class="recipe-section">Приготування</div>
+      ${r.steps.map((s,i)=>`<div class="step-row"><span class="step-num">${i+1}.</span><span>${s}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderDay(){
+  const day=days[activeDay];
+  const usePoached=poachedDays.includes(activeDay);
+  let html='';let t1=0,t2=0;
+  day.meals.forEach(m=>{
+    html+=`<div class="meal-group"><div class="meal-label">${m.l}</div>`;
+    m.d.forEach(key=>{
+      const isBreakfastOat=m.l==='Сніданок'&&key==='oatmeal_egg';
+      if(isBreakfastOat&&usePoached){
+        html+=dishCard(key,false);
+        html+=`<div style="font-size:12px;color:var(--text2);margin:-2px 0 8px 4px">Дівчині — яйце пашот замість вареного:</div>`;
+        html+=dishCard(key,true);
+      } else {
+        html+=dishCard(key,false);
+      }
+      const r=R[key];if(r){t1+=r.kcal[0];t2+=r.kcal[1];}
+    });
+    html+='</div>';
+  });
+  html+=`<div class="day-total">Разом за день: <strong>${t1} ккал</strong> (ти) / <strong>${t2} ккал</strong> (дівчина)</div>`;
+  document.getElementById('dayContent').innerHTML=html;
+}
+
+function toggleDish(header){
+  const body=header.nextElementSibling;
+  const ch=header.querySelector('.chevron');
+  body.classList.toggle('open');
+  ch.classList.toggle('open');
+}
+
+function selectDay(i){activeDay=i;renderNav();renderDay();}
+function showSection(id,tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+}
+
+renderNav();renderDay();
+</script>
+</body>
+</html>
